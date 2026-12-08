@@ -32,6 +32,7 @@ stanmodel = SampleModel("generate_quantities", gq);
 
 rc = stan_sample(stanmodel; data=gq_data)
 
+@test success(rc)
 if success(rc)
   # Convert to an MCMCChains.Chains object
   samples = read_samples(stanmodel)

@@ -22,6 +22,7 @@ sm = SampleModel("diagnostics", bernoullimodel);
 
 rc = stan_sample(sm; data=observeddata);
 
+@test success(rc)
 if success(rc)
   samples = read_samples(sm)
   

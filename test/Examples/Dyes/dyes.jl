@@ -47,6 +47,7 @@ data = joinpath(ProjDir, "dyes.json")
 sm = SampleModel("dyes", dyes);
 rc = stan_sample(sm; data)
 
+@test success(rc)
 if success(rc)
   samples = read_samples(sm)
 

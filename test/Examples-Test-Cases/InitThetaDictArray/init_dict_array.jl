@@ -28,6 +28,7 @@ sm = SampleModel("init_dict_array", bernoullimodel, tmpdir);
 rc = stan_sample(sm; data=bernoullidata, init=inittheta)
 #rc = stan_sample(sm; data=bernoullidata)
   
+@test success(rc)
 if success(rc)
   samples = read_samples(sm)
   

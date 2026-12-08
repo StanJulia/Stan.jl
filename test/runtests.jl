@@ -82,13 +82,18 @@ end
 if haskey(ENV, "JULIA_CMDSTAN_HOME") || haskey(ENV, "CMDSTAN")
   println("\nRunning Stan.jl v10.x test examples")
 
-  for example in examples
+  @testset "Stan.jl examples" verbose=true begin
+    for example in examples
       println("\n* $(joinpath(TestDir, example)) *\n")
 
-      cd(TestDir) do
-        include(joinpath(TestDir, example))
+      # One testset per example, so the summary shows each example's
+      # Pass/Total and a failing example doesn't stop the others.
+      @testset "$example" begin
+        cd(TestDir) do
+          include(joinpath(TestDir, example))
+        end
       end
-
+    end
   end
 
   println("Tests completed.")

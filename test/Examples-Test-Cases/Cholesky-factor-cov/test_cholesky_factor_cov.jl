@@ -1,4 +1,5 @@
 using StanSample
+using Test
 
 stan_data = (N=3, nu=13, L_Psi=[1.0 0.0 0.0; 2.0 3.0 0.0; 4.0 5.0 6.0]);
 
@@ -20,6 +21,7 @@ model {
 sm = SampleModel("test", model_code);
 rc = stan_sample(sm; data=stan_data);
 
+@test success(rc)
 if success(rc)
     df = read_samples(sm, :dataframe)
     ndf = read_samples(sm, :nesteddataframe)

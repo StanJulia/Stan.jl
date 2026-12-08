@@ -1,4 +1,5 @@
 using CSV, DataFrames, NamedTupleTools
+using Test
 using StanSample
 using InferenceObjects
 
@@ -47,6 +48,7 @@ data = Dict(
 m_schools = SampleModel("eight_schools", stan_schools)
 rc = stan_sample(m_schools; data, save_warmup=true)
 
+@test success(rc)
 if success(rc)
 
     idata = inferencedata(m_schools)

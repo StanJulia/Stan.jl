@@ -39,6 +39,7 @@ cd(ProjDir) do
 
   rc = stan_sample(stanmodel; data=observeddata)
 
+  @test success(rc)
   if success(rc)
     # Convert to an MCMCChains.Chains object
     samples = read_samples(stanmodel)

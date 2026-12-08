@@ -176,6 +176,7 @@ sm = SampleModel("kid", kid);
 
 rc = stan_sample(sm, data=kiddata)
 
+@test success(rc)
 if success(rc)
   samples = read_samples(sm)
 

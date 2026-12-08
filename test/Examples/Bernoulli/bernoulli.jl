@@ -22,6 +22,7 @@ sm = SampleModel("bernoulli", bernoullimodel);
 
 rc = stan_sample(sm, data=observeddata);
 
+@test success(rc)
 if success(rc)
   
   # Fetch cmdstan summary data frame

@@ -1,4 +1,5 @@
 using StanSample, Random, Statistics
+using Test
 
 stan_chris = "
 data { 
@@ -27,6 +28,7 @@ tmpdir = joinpath(@__DIR__, "tmp")
 sm = SampleModel("chris", stan_chris, tmpdir);
 rc = stan_sample(sm; data, seed);
 
+@test success(rc)
 if success(rc)
 	df = read_samples(sm , :dataframe)
     #df |> display

@@ -33,6 +33,7 @@ binom_data = Dict("n" => 10, "k" => 5)
 
 rc = stan_sample(sm, data=binom_data)
 
+@test success(rc)
 if success(rc)
   # Fetch cmdstan summary data frame.
   df = read_summary(sm)

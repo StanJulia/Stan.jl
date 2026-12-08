@@ -28,6 +28,7 @@ sm = SampleModel("binormal", binorm_model);
 
 rc = stan_sample(sm)
 
+@test success(rc)
 if success(rc)
   samples = read_samples(sm)
   

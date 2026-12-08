@@ -36,6 +36,7 @@ sm = SampleModel("schools8", eightschools)
 
 rc = stan_sample(sm, data=schools8data)
 
+@test success(rc)
 if success(rc)
 
     chns = read_samples(sm, :nesteddataframe)

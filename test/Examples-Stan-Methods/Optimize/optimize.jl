@@ -22,6 +22,7 @@ stanmodel = OptimizeModel("optimize_1",  bernoulli_model);
 
 rc = stan_optimize(stanmodel; data=bernoulli_data);
 
+@test success(rc)
 if success(rc)
   optim1, cnames = read_optimize(stanmodel)
   
@@ -32,6 +33,7 @@ end
 sm = OptimizeModel("optimize_2", bernoulli_model);
 rc2  = stan_optimize(sm; data=bernoulli_data, save_iterations=true);
 
+@test success(rc2)
 if success(rc2)
   optim2, cnames = read_optimize(sm)
   @test optim2["theta"][end] ≈ 0.3 rtol=0.1
