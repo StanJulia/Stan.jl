@@ -68,6 +68,13 @@ jobs:
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+      - name: Upload example logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-logs-julia-${{ matrix.version }}-${{ matrix.os }}
+          path: test/logs/
+          if-no-files-found: ignore
 
       - uses: julia-actions/julia-processcoverage@v1
         if: matrix.version == '1' && matrix.os == 'ubuntu-latest'

@@ -82,15 +82,60 @@ end
 if haskey(ENV, "JULIA_CMDSTAN_HOME") || haskey(ENV, "CMDSTAN")
   println("\nRunning Stan.jl v10.x test examples")
 
+  # Quiet by default: each example's output (displayed tables, @info lines,
+  # test failure messages) goes to its own file in test/logs, and only one
+  # line per example is printed. Set STAN_TEST_VERBOSE=true for full output.
+  verbose = lowercase(get(ENV, "STAN_TEST_VERBOSE", "false")) in ("true", "1", "yes")
+  LogDir = joinpath(TestDir, "logs")
+  verbose || mkpath(LogDir)
+
+  # Show the relevant part of a failing example's log: from the first test
+  # failure onwards, or else (an exception) the last lines before it.
+  function print_log_excerpt(logfile; n=40)
+    lines = readlines(logfile)
+    first_fail = findfirst(l -> occursin(r"Test Failed at|Error During Test", l), lines)
+    range = isnothing(first_fail) ? (max(1, length(lines) - n + 1):length(lines)) :
+                                    (first_fail:min(length(lines), first_fail + 14))
+    println("  ---- $(relpath(logfile, TestDir)), lines $(first(range))-$(last(range)) of $(length(lines)) ----")
+    foreach(l -> println("  ", l), lines[range])
+    println("  ----")
+  end
+
   @testset "Stan.jl examples" verbose=true begin
     for example in examples
-      println("\n* $(joinpath(TestDir, example)) *\n")
+      path = joinpath(TestDir, example)
 
       # One testset per example, so the summary shows each example's
       # Pass/Total and a failing example doesn't stop the others.
       @testset "$example" begin
-        cd(TestDir) do
-          include(joinpath(TestDir, example))
+        if verbose
+          println("\n* $path *\n")
+          cd(() -> include(path), TestDir)
+        else
+          name = replace(replace(example, r"^(\.\./)+" => "top_"), "/" => "_")
+          logfile = joinpath(LogDir, replace(name, r"\.jl$" => ".log"))
+          println("* $example")
+          ok = false
+          try
+            open(logfile, "w") do io
+              redirect_stdio(stdout=io, stderr=io) do
+                # Text displays and loggers keep a reference to the original
+                # streams, so point both at the log file explicitly.
+                pushdisplay(TextDisplay(io))
+                try
+                  Base.CoreLogging.with_logger(Base.CoreLogging.SimpleLogger(io)) do
+                    cd(() -> include(path), TestDir)
+                  end
+                finally
+                  popdisplay()
+                end
+              end
+            end
+            # Failed @test results are printed into the log, not thrown.
+            ok = !occursin(r"Test Failed at|Error During Test", read(logfile, String))
+          finally
+            ok || print_log_excerpt(logfile)
+          end
         end
       end
     end
