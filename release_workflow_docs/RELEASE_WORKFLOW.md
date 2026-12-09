@@ -20,8 +20,25 @@ package's part in a separate session in its own folder.
    *narrow* (an old major/minor version dropped): that affects users on older
    versions, so mention it in the release notes. Look for Compathelper messages for this package and attempt to merge these if no problems are found.
    **Merging CompatHelper PRs** (StanIO#5, 8 December 2026):
-   - List them: `gh pr list -R <org>/<repo> --search "CompatHelper in:title"`,
-     and read each diff: `gh pr diff <n> -R <org>/<repo>`. CompatHelper may
+   - First sort all open PRs into CompatHelper PRs and PRs from people
+     (9 December 2026):
+     ```
+     gh pr list -R <org>/<repo> --json number,title,author,headRefName,baseRefName,reviewDecision,reviewRequests,isDraft \
+       -q '.[] | "#\(.number) " + (if (.headRefName|startswith("compathelper/")) then "CompatHelper" else "PR by \(.author.login) -> \(.baseRefName), review: \(if .reviewDecision == "" then "no rule on base" else .reviewDecision end), requested: \([.reviewRequests[].login]|join(",")|if . == "" then "-" else . end)" end) + (if .isDraft then " [draft]" else "" end) + "  \(.title[0:60])"'
+     ```
+     - CompatHelper PRs: branch starts with `compathelper/`, author
+       `app/github-actions`. Match on the branch, not the title. They also
+       show `REVIEW_REQUIRED` under the 2-review rule, so `reviewDecision`
+       alone doesn't separate them.
+     - PRs from people: `reviewDecision` is `REVIEW_REQUIRED`,
+       `CHANGES_REQUESTED` or `APPROVED`. It's empty when the base branch has
+       no review rule (DiffEqBayesStan#27 targets a `release/...` branch, not
+       `master`, so it's empty although 3 reviewers were requested): look at
+       the base and the requested reviewers too. Don't use `--search
+       "review:required"`: it misses PRs like that.
+     - PRs from people are not part of the release workflow: report them to
+       the user, never merge or close them.
+   - Read each CompatHelper diff: `gh pr diff <n> -R <org>/<repo>`. CompatHelper may
      also reformat the file (StanIO#5 rewrote `StanIO = {path = ".."}` as a
      `[sources.StanIO]` table with `path = ".."`: same meaning, harmless).
    - Don't rely on the PR's checks. PRs CompatHelper opens with
